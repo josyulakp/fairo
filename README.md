@@ -1,13 +1,45 @@
-# Fairo
+clone original polymetis:
+ https://github.com/facebookresearch/polymetis
 
-[![CircleCI](https://circleci.com/gh/facebookresearch/fairo/tree/main.svg?style=svg&circle-token=7fadbd3989ab8e76003fd5193ad62e26686bc4a6)](https://circleci.com/gh/facebookresearch/fairo/tree/main)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![codecov](https://codecov.io/gh/facebookresearch/fairo/branch/main/graph/badge.svg?token=8ERT95OC8G)](https://codecov.io/gh/facebookresearch/fairo)
+edit: 
+ vim polymetis/polymetis/torch_isolation/include/torch_server_ops.hpp 
+ ..
+ #include<cstddef> //add line 
+ ..
+ 
+clone fairo 
+ https://github.com/facebookresearch/fairo/
 
-**Fairo** (pronounced _"pharaoh"_) is a unified robotics platform developed by researchers at [Meta AI](https://ai.facebook.com/). It currently comprises of a set of projects:
+replace polymetis folder with the original polymetis folder 
+cp polymetis --> fairo/polymetis
 
-- [Droidlet](./droidlet) is an **_early research project for AI researchers_** to explore ideas around grounded dialogue, interactive learning and human-computer interfaces. It helps you rapidly build agents (real or virtual) that perform a wide variety of tasks specified by humans. The agents can use natural language, memory and humans in the loop.
-- [Polymetis](./polymetis) is a PyTorch-based real-time controller manager. It lets you write PyTorch controllers for robots, test them in simulation, and seamlessly transfer to real-time hardware.
-- [Meta Robotics Platform](./mrp) lets you deploy, launch, manage, and orchestrate heterogeneous robots with ease.
+clone libfranka checkout 0.15.2 & build 
+     cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/openrobots/lib/cmake -DBUILD_TESTS=OFF ..
+   
+paste into polymetis
+	polymetis/polymetis/src/clients/franka_panda_client/third_party/libfranka
 
-Fairo is [MIT licensed](./LICENSE).
+create env
+     conda env create -f ./polymetis/environment.yml
+   
+install stuff 
+     pip install -e ./polymetis
+     pip install dash_core_components==2.0.0 dash_html_components==2.0.0 dash_table==5.0.0
+     pip install --force-reinstall torch==1.13.1 --index-url https://download.pytorch.org/whl/cpu
+     pip install protobuf==3.19.4
+     cd ./polymetis/build
+   
+     cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_FRANKA=[OFF/ON] -DBUILD_TESTS=[OFF/ON] -DBUILD_DOCS=[OFF/ON]
+     make -j
+ 
+test  
+     launch_robot.py robot_client=franka_hardware
+     
+ 
+update some deps 
+     pipdeptree -r -p gdict
+     pip uninstall -y gdict
+     pip install --upgrade click>=8.0.3
+     pip uninstall -y sphinx-book-theme
+     pip install --upgrade click>=8.0.3
+
